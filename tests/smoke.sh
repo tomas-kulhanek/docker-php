@@ -38,6 +38,19 @@ test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$base_url/f
 fpm_config=$(docker exec "$container" php-fpm -tt 2>&1)
 [[ "$fpm_config" == *'listen = 127.0.0.1:9000'* ]]
 docker exec "$container" php -r '$ip = gethostbyname(gethostname()); if (!filter_var($ip, FILTER_VALIDATE_IP) || $ip === "127.0.0.1") exit(2); $socket = @fsockopen($ip, 9000, $code, $message, 1); if ($socket) { fclose($socket); exit(1); }'
+modules=$(docker exec "$container" php -m 2>&1)
+if [[ "$modules" == *'Unable to load'* ]]; then
+    echo "PHP failed to load an extension: $modules" >&2
+    exit 1
+fi
+for module in \
+    amqp apcu bcmath bz2 calendar ds exif ftp gd gettext gmp iconv igbinary imap \
+    intl memcached msgpack mysqli pcntl pdo_dblib pdo_mysql redis soap tidy xsl zip; do
+    if ! grep -qxF "$module" <<<"$modules"; then
+        echo "PHP extension $module is not loaded" >&2
+        exit 1
+    fi
+done
 nginx_version=$(docker exec "$container" nginx -v 2>&1)
 nginx_version=${nginx_version##*/}
 if [ "$(docker exec "$container" apk version -t "$nginx_version" 1.30.9)" = '<' ]; then

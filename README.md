@@ -4,11 +4,13 @@ PHP-FPM, Nginx, Supervisor, and cron in one Alpine-based image. Application code
 
 ## Published images
 
-Images are published only to GHCR: `ghcr.io/tomas-kulhanek/docker-php` for PHP 8.3, 8.4, and 8.5. Available tags are `<version>-latest` and `<version>-<full-commit-sha>`.
+Images are published only to GHCR: `ghcr.io/tomas-kulhanek/docker-php` for PHP 8.3, 8.4, 8.5, and 8.6. Available tags are `<version>-latest` and `<version>-<full-commit-sha>`.
 
 The unqualified `latest` tag uses PHP 8.4. The existing Docker Hub images are no longer published or updated by this repository.
 
 GHCR publishing runs on every push to `main`, every Monday, and on manual dispatch. Each build pulls the current base image and fails if PHP lacks the security fixes introduced in PHP 8.3.36, 8.4.27, and 8.5.12. PHP 8.2 is still covered by the CI smoke test but is not published.
+
+The PHP 8.6 image contains extension code that has not been released yet. Only the amqp and apcu releases compile on PHP 8.6, so the 8.6 image uses the redis 6.4.0 release candidate, and pinned upstream commits with the PHP 8.6 fixes for ds, memcached, igbinary, msgpack, and IMAP. Each one switches to a release once it is published.
 
 ## Deployment and security
 
@@ -22,4 +24,4 @@ GHCR publishing runs on every push to `main`, every Monday, and on manual dispat
 
 ## Local builds
 
-`make print` shows the resolved tags and platforms. `make` or `make build` builds PHP 8.3, 8.4, and 8.5 for `linux/amd64` and `linux/arm64`. `make push` publishes from a clean Git tree; only `main` updates the mutable `latest` tags. Other branches publish a tag containing the full commit SHA. Use `make build-8.4` or `make push-8.4` for one version.
+`make print` shows the resolved tags and platforms. `make` or `make build` builds PHP 8.3, 8.4, 8.5, and 8.6 for `linux/amd64` and `linux/arm64`. `make push` publishes from a clean Git tree; only `main` updates the mutable `latest` tags. Other branches publish a tag containing the full commit SHA. Use `make build-8.4` or `make push-8.4` for one version.
