@@ -91,11 +91,26 @@ RUN set -eux; \
     fi; \
     rm /tmp/imap-composer.json
 
-# PIE enables each extension itself (conf.d ini); igbinary has only an RC on Packagist
+# PIE enables each extension itself (conf.d ini); igbinary has only an RC on Packagist.
+# On PHP 8.6, only the amqp and apcu releases compile. For 8.6 only, redis uses
+# its 6.4.0 release candidate, and ds, memcached, igbinary and msgpack use pinned
+# upstream commits that contain the PHP 8.6 build fixes. Switch each one to its
+# next release once it is published.
+ARG PHP86_REDIS=phpredis/phpredis:6.4.0RC3
+ARG PHP86_DS=php-ds/ext-ds:dev-master#6e9d66812b0acb9445c446b8dfb79904e0a9bc13
+ARG PHP86_MEMCACHED=php-memcached/php-memcached:dev-master#f9c47538335df2040a0c2fc2a838ca65e59084fa
+ARG PHP86_IGBINARY=igbinary/igbinary:dev-master#938c05d3eb953663b20f4bcc7ca5b4cafb249b52
+ARG PHP86_MSGPACK=msgpack/msgpack-php:dev-master#4a6890850a9065f9a211951df4fc39c5a4c498ab
 RUN set -eux; \
+    redis=phpredis/phpredis; ds=php-ds/ext-ds; memcached=php-memcached/php-memcached; \
+    igbinary=igbinary/igbinary:3.2.17RC1; msgpack=msgpack/msgpack-php; \
+    if [ "$(php -r 'echo PHP_VERSION_ID;')" -ge 80600 ]; then \
+      redis="${PHP86_REDIS}"; ds="${PHP86_DS}"; memcached="${PHP86_MEMCACHED}"; \
+      igbinary="${PHP86_IGBINARY}"; msgpack="${PHP86_MSGPACK}"; \
+    fi; \
     for pkg in \
-      php-amqp/php-amqp phpredis/phpredis php-ds/ext-ds php-memcached/php-memcached \
-      igbinary/igbinary:3.2.17RC1 apcu/apcu msgpack/msgpack-php \
+      php-amqp/php-amqp "$redis" "$ds" "$memcached" \
+      "$igbinary" apcu/apcu "$msgpack" \
     ; do pie install --no-interaction "$pkg"; done
 
 
@@ -106,6 +121,7 @@ ENV TZ=Europe/Prague
 ENV PYTHONWARNINGS="ignore:pkg_resources"
 
 # Introduced in PHP 8.2.35, 8.3.36, 8.4.27 and 8.5.12.
+# gd on PHP 8.6 links libwebpdemux and libwebpmux for animated WebP.
 RUN set -eux; \
     cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"; \
     php -r 'if (ini_get("memory_hard_limit_percent") === false) { fwrite(STDERR, "PHP security release required\n"); exit(1); }'; \
@@ -119,7 +135,7 @@ RUN set -eux; \
       gmp \
       rabbitmq-c \
       libmemcached cyrus-sasl \
-      libpng libjpeg-turbo libwebp libxpm freetype \
+      libpng libjpeg-turbo libwebp libwebpdemux libwebpmux libxpm freetype \
       gd \
       pcre2 \
       sqlite-libs \
