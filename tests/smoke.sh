@@ -45,7 +45,7 @@ if [[ "$modules" == *'Unable to load'* ]]; then
 fi
 for module in \
     amqp apcu bcmath bz2 calendar ds exif ftp gd gettext gmp iconv igbinary imap \
-    intl memcached msgpack mysqli pcntl pdo_dblib pdo_mysql redis soap tidy xsl zip; do
+    intl mbstring memcached msgpack mysqli pcntl pdo_dblib pdo_mysql redis soap tidy xsl zip; do
     if ! grep -qxF "$module" <<<"$modules"; then
         echo "PHP extension $module is not loaded" >&2
         exit 1
