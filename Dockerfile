@@ -43,11 +43,20 @@ RUN set -eux; \
     [ -e /usr/lib/libsybdb.so ] || ln -s /usr/lib/libsybdb.so.5 /usr/lib/libsybdb.so || true; \
     docker-php-ext-install -j"$(nproc)" pdo_dblib
 
-# ctype curl dom fileinfo filter mbstring opcache pdo_sqlite session simplexml
-# sodium xml are compiled into the base image (rebuilding dom fails on 8.5 - lexbor)
+# ctype curl dom fileinfo filter opcache pdo_sqlite session simplexml sodium xml
+# are compiled into the base image (rebuilding dom fails on 8.5 - lexbor)
 RUN docker-php-ext-install -j"$(nproc)" \
     bcmath bz2 calendar exif ftp gettext gmp intl mysqli \
     pcntl pdo_mysql soap tidy zip xsl
+
+# The PHP 8.5 base image has mbstring compiled in. The 8.6 base image does not
+# (docker-library/php#1654 dropped it together with PEAR), so 8.6 builds it here,
+# with mbregex on the oniguruma packages already installed, as on 8.5. PHP 8.6
+# only deprecates the mbregex functions when they are called.
+RUN set -eux; \
+    if [ "$(php -r 'echo PHP_VERSION_ID;')" -ge 80600 ]; then \
+      docker-php-ext-install -j"$(nproc)" mbstring; \
+    fi
 
 RUN docker-php-ext-configure gd --with-jpeg --with-xpm --with-webp --with-freetype && \
     docker-php-ext-install -j"$(nproc)" gd
