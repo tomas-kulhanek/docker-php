@@ -1,9 +1,9 @@
 variable "PHP_VERSIONS" {
-  default = ["8.3", "8.4", "8.5", "8.6"]
+  default = ["8.5", "8.6"]
 }
 
 variable "LATEST_PHP_VERSION" {
-  default = "8.4"
+  default = "8.5"
 }
 
 variable "PLATFORMS" {

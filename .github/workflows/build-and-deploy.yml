@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.3', '8.4', '8.5', '8.6']
+        php-version: ['8.5', '8.6']
 
     steps:
       - name: Check out the published commit
@@ -48,7 +48,7 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=raw,value=${{ matrix.php-version }}-latest
-            type=raw,value=latest,enable=${{ matrix.php-version == '8.4' }}
+            type=raw,value=latest,enable=${{ matrix.php-version == '8.5' }}
             type=sha,format=long,prefix=${{ matrix.php-version }}-
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
